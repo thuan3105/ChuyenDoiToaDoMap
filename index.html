@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyển Đổi Tọa Độ GPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full glass p-8 rounded-3xl shadow-2xl">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-slate-800">Chuyển Đổi Tọa Độ</h1>
+            <p class="text-slate-500 text-sm">Sản Phẩm Của Binh Nhất N.M.Thuận</p>
+        </div>
+
+        <div class="space-y-6">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Tọa độ (Lat, Long)</label>
+                <input type="text" id="inputCoords" 
+                    placeholder="Ví dụ: 10.208077, 105.945377"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                >
+            </div>
+
+            <button onclick="convert()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition-all active:scale-95 shadow-lg shadow-blue-200">
+                Chuyển Đổi Ngay
+            </button>
+
+            <div id="resultBox" class="hidden animate-in fade-in duration-500">
+                <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100 relative">
+                    <p class="text-xs text-blue-600 font-bold uppercase tracking-wider mb-2">Kết quả (DMS):</p>
+                    <p id="outputDMS" class="text-lg font-mono text-slate-800 break-all"></p>
+                    <button onclick="copyToClipboard()" class="mt-3 text-sm text-blue-500 hover:underline font-medium">
+                        Sao chép kết quả
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-400 italic">Định dạng chuẩn cho Google Maps</p>
+        </div>
+    </div>
+
+    <script>
+        function toDMS(deg, isLat) {
+            const absolute = Math.abs(deg);
+            const d = Math.floor(absolute);
+            const m = Math.floor((absolute - d) * 60);
+            const s = ((absolute - d - m / 60) * 3600).toFixed(1);
+            
+            let direction = "";
+            if (isLat) {
+                direction = deg >= 0 ? "N" : "S";
+            } else {
+                direction = deg >= 0 ? "E" : "W";
+            }
+            
+            return `${d}°${m}'${s}"${direction}`;
+        }
+
+        function convert() {
+            const input = document.getElementById('inputCoords').value;
+            const parts = input.split(',').map(p => p.trim());
+            
+            if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) {
+                alert("Vui lòng nhập đúng định dạng: Kinh độ, Vĩ độ (Cách nhau bằng dấu phẩy)");
+                return;
+            }
+
+            const lat = parseFloat(parts[0]);
+            const lng = parseFloat(parts[1]);
+
+            const resLat = toDMS(lat, true);
+            const resLng = toDMS(lng, false);
+
+            const finalResult = `${resLat} ${resLng}`;
+            
+            document.getElementById('outputDMS').innerText = finalResult;
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('outputDMS').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Đã sao chép tọa độ!");
+            });
+        }
+    </script>
+</body>
+</html>
